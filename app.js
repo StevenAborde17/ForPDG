@@ -1,0 +1,62 @@
+const fs = require("node:fs/promises");
+const http = require("node:http");
+const path = require("node:path");
+
+const root = __dirname;
+const port = Number(process.env.PORT || 8000);
+
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error("PORT must be an integer between 1 and 65535.");
+}
+
+const files = new Map([
+  ["/", ["public/index.html", "text/html; charset=utf-8"]],
+  ["/public", ["public/index.html", "text/html; charset=utf-8"]],
+  ["/public/", ["public/index.html", "text/html; charset=utf-8"]],
+  ["/styles.css", ["styles.css", "text/css; charset=utf-8"]],
+  ["/config.js", ["config.js", "text/javascript; charset=utf-8"]],
+  ["/client.js", ["client.js", "text/javascript; charset=utf-8"]],
+  ["/pdg-logo.jpg", ["pdg-logo.jpg", "image/jpeg"]],
+]);
+
+const server = http.createServer(async (request, response) => {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    response.writeHead(405, { Allow: "GET, HEAD" });
+    response.end("Method not allowed");
+    return;
+  }
+
+  let pathname;
+  try {
+    pathname = new URL(request.url, "http://localhost").pathname;
+  } catch {
+    response.writeHead(400);
+    response.end("Bad request");
+    return;
+  }
+
+  const file = files.get(pathname);
+  if (!file) {
+    response.writeHead(404);
+    response.end("Not found");
+    return;
+  }
+
+  try {
+    const body = await fs.readFile(path.join(root, file[0]));
+    response.writeHead(200, {
+      "Cache-Control": "no-store",
+      "Content-Type": file[1],
+      "X-Content-Type-Options": "nosniff",
+    });
+    response.end(request.method === "HEAD" ? undefined : body);
+  } catch (error) {
+    console.error(`Could not serve ${file[0]}:`, error);
+    response.writeHead(500);
+    response.end("Internal server error");
+  }
+});
+
+server.listen(port, "127.0.0.1", () => {
+  console.log(`PDG Scrim VODs is running at http://localhost:${port}/`);
+});
