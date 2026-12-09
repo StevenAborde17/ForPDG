@@ -10,11 +10,25 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 }
 
 const files = new Map([
-  ["/", ["public/index.html", "text/html; charset=utf-8"]],
-  ["/public", ["public/index.html", "text/html; charset=utf-8"]],
-  ["/public/", ["public/index.html", "text/html; charset=utf-8"]],
+  ["/", ["public/splashindex.html", "text/html; charset=utf-8"]],
+  ["/splashindex.html", ["public/splashindex.html", "text/html; charset=utf-8"]],
+  ["/public", ["public/splashindex.html", "text/html; charset=utf-8"]],
+  ["/public/", ["public/splashindex.html", "text/html; charset=utf-8"]],
+  ["/mainpage.html", ["public/mainpage.html", "text/html; charset=utf-8"]],
+  ["/smainpage.html", ["public/mainpage.html", "text/html; charset=utf-8"]],
+  ["/library", ["public/main.html", "text/html; charset=utf-8"]],
+  ["/library/", ["public/main.html", "text/html; charset=utf-8"]],
+  ["/main.html", ["public/main.html", "text/html; charset=utf-8"]],
+  ["/acad.html", ["public/acad.html", "text/html; charset=utf-8"]],
+  ["/academy.html", ["public/acad.html", "text/html; charset=utf-8"]],
+  ["/main-vods", ["public/main.html", "text/html; charset=utf-8"]],
+  ["/main-vods/", ["public/main.html", "text/html; charset=utf-8"]],
+  ["/academy-vods", ["public/acad.html", "text/html; charset=utf-8"]],
+  ["/academy-vods/", ["public/acad.html", "text/html; charset=utf-8"]],
   ["/styles.css", ["styles.css", "text/css; charset=utf-8"]],
   ["/config.js", ["config.js", "text/javascript; charset=utf-8"]],
+  ["/auth.js", ["auth.js", "text/javascript; charset=utf-8"]],
+  ["/dashboard.js", ["dashboard.js", "text/javascript; charset=utf-8"]],
   ["/client.js", ["client.js", "text/javascript; charset=utf-8"]],
   ["/pdg-logo.jpg", ["pdg-logo.jpg", "image/jpeg"]],
 ]);

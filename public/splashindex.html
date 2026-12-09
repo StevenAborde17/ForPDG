@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0c0e0a" />
+    <meta
+      name="description"
+      content="The home of PDG scrimmage VODs. Review every round."
+    />
+    <title>PDG Scrim Room</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body class="splash-page">
+    <header class="site-header splash-header">
+      <a class="brand" href="/" aria-label="PDG Scrim Room home">
+        <img class="brand-mark" src="../pdg-logo.jpg" alt="PDG logo" />
+        <span>PDG <span class="brand-light">SCRIM ROOM</span></span>
+      </a>
+      <button class="button button-secondary" type="button" data-open-auth="login">
+        Member login
+      </button>
+    </header>
+
+    <main class="splash-main">
+      <section class="splash-hero">
+        <div class="splash-copy">
+          <p class="eyebrow"><span class="live-dot"></span> THE PDG TEAM ARCHIVE</p>
+          <h1>Every round.<br /><span>One room.</span></h1>
+          <p class="hero-description">
+            Scrimmage VODs, match notes, and the details that make the next
+            review count. Your team’s game tape, organized.
+          </p>
+          <div class="splash-actions">
+            <button class="button button-primary splash-cta" type="button" data-open-auth="register">
+              <span>Request team access</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+            <span class="splash-access-note">Access is reviewed by a team admin.</span>
+          </div>
+          <p id="splash-config-notice" class="notice notice-warning splash-config-notice" role="status" hidden></p>
+        </div>
+        <div class="splash-emblem" aria-hidden="true">
+          <div class="emblem-ring emblem-ring-outer"></div>
+          <div class="emblem-ring emblem-ring-inner"></div>
+          <img src="../pdg-logo.jpg" alt="" />
+          <span class="emblem-caption">PLAY · REVIEW · IMPROVE</span>
+        </div>
+      </section>
+
+      <section class="splash-features" aria-label="Choose a VOD library">
+        <article class="feature-item">
+          <span class="feature-number">01</span>
+          <div>
+            <h2>Separate team archives</h2>
+            <p>Main and Academy VODs stay organized in their own libraries.</p>
+          </div>
+        </article>
+        <article class="feature-item">
+          <span class="feature-number">02</span>
+          <div>
+            <h2>Choose while uploading</h2>
+            <p>Approved members select Main or Academy in the team hub.</p>
+          </div>
+        </article>
+        <article class="feature-item">
+          <span class="feature-number">03</span>
+          <div>
+            <h2>Team-approved access</h2>
+            <p>Only accounts approved by an admin can enter.</p>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer splash-footer">
+      <span>PDG SCRIM ROOM</span>
+      <span>TEAM ACCESS · ADMIN APPROVAL REQUIRED</span>
+    </footer>
+
+    <div id="auth-modal" class="modal-backdrop" hidden>
+      <section
+        class="auth-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-title"
+        aria-describedby="auth-description"
+      >
+        <button id="close-auth" class="modal-close" type="button" aria-label="Close dialog">×</button>
+        <div class="modal-brand">
+          <img src="../pdg-logo.jpg" alt="" />
+          <span class="eyebrow">PDG SCRIM ROOM</span>
+        </div>
+        <p id="auth-mode-label" class="eyebrow modal-eyebrow">MEMBER ACCESS</p>
+        <h2 id="auth-title">Welcome back.</h2>
+        <p id="auth-description" class="modal-description">
+          Sign in to continue to the team VOD library.
+        </p>
+
+        <form id="login-form" class="auth-form">
+          <label for="login-email">Email address</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" placeholder="you@team.com" required />
+          <label for="login-password">Password</label>
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            minlength="8"
+            placeholder="Your password"
+            required
+          />
+          <button id="login-button" class="button button-primary auth-submit" type="submit">
+            Sign in <span aria-hidden="true">↗</span>
+          </button>
+        </form>
+
+        <form id="register-form" class="auth-form" hidden>
+          <label for="register-email">Email address</label>
+          <input
+            id="register-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="you@team.com"
+            required
+          />
+          <label for="register-password">Create a password</label>
+          <input
+            id="register-password"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            placeholder="At least 8 characters"
+            required
+          />
+          <label for="register-confirm-password">Confirm password</label>
+          <input
+            id="register-confirm-password"
+            name="confirmPassword"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            placeholder="Enter your password again"
+            required
+          />
+          <button id="register-button" class="button button-primary auth-submit" type="submit">
+            Create account <span aria-hidden="true">↗</span>
+          </button>
+        </form>
+
+        <p id="auth-notice" class="notice auth-notice" role="status" hidden></p>
+        <p class="auth-switch">
+          <span id="auth-switch-prompt">New to the room?</span>
+          <button id="auth-switch-button" class="text-button" type="button">Request access</button>
+        </p>
+        <p class="modal-footnote">Account registration requires admin approval before library access.</p>
+      </section>
+    </div>
+
+    <script src="../config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../auth.js"></script>
+  </body>
+</html>

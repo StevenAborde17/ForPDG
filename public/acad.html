@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0c0e0a" />
+    <meta name="description" content="Academy team scrimmage VODs for PDG." />
+    <title>PDG Academy VODs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body class="auth-pending" data-division="academy">
+    <div id="access-check" class="access-check" role="status">Checking your team access…</div>
+    <header class="site-header">
+      <a class="brand" href="/mainpage.html" aria-label="PDG Scrim VOD hub">
+        <img class="brand-mark" src="../pdg-logo.jpg" alt="PDG logo" />
+        <span>PROJECT PARADIGM</span>
+      </a>
+      <div class="dashboard-header-actions">
+        <nav class="division-nav" aria-label="VOD libraries">
+          <a href="/main.html">Main VODs</a>
+          <a class="active" href="/acad.html" aria-current="page">Academy VODs</a>
+        </nav>
+        <button id="sign-out-button" class="button button-secondary dashboard-sign-out" type="button" hidden>Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">THE ACADEMY TEAM</p>
+          <h1>Academy<br /><span>VODs.</span></h1>
+          <p class="hero-description">
+            Academy scrimmages and reviews, kept separate from the main team archive.
+          </p>
+        </div>
+        <div class="hero-stats" aria-label="Academy archive statistics">
+          <div class="stat">
+            <span class="stat-value" id="vod-count">—</span>
+            <span class="stat-label">VODS SAVED</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <span class="stat-value stat-status" id="archive-status">CONNECTING</span>
+            <span class="stat-label">ARCHIVE STATUS</span>
+          </div>
+        </div>
+        <div class="hero-orbit orbit-one" aria-hidden="true"></div>
+        <div class="hero-orbit orbit-two" aria-hidden="true"></div>
+      </section>
+
+      <div class="vods-main">
+        <section class="library library-full">
+          <div class="library-heading">
+            <div>
+              <p class="eyebrow">THE ACADEMY LIBRARY</p>
+              <h2>Recent Academy VODs</h2>
+            </div>
+            <label class="search-box">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <span class="visually-hidden">Search Academy VODs</span>
+              <input id="search-input" type="search" placeholder="Search Academy VODs..." />
+            </label>
+          </div>
+
+          <p id="library-notice" class="notice" role="status" hidden></p>
+          <div id="vod-list" class="vod-list" aria-live="polite"></div>
+          <div id="empty-state" class="empty-state" hidden>
+            <span class="empty-icon" aria-hidden="true">◌</span>
+            <h3 id="empty-title">No Academy VODs yet</h3>
+            <p id="empty-description">Saved Academy scrimmages will show up here.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span>PDG SCRIM ROOM</span>
+      <span>ACADEMY TEAM ARCHIVE</span>
+    </footer>
+
+    <script src="../config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../client.js"></script>
+  </body>
+</html>

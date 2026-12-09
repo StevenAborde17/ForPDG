@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0c0e0a" />
+    <meta name="description" content="PDG Scrim VOD team hub." />
+    <title>PDG Scrim VOD Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body class="auth-pending">
+    <div id="access-check" class="access-check" role="status">Checking your team access…</div>
+    <header class="site-header">
+      <a class="brand" href="/mainpage.html" aria-label="PDG Scrim VOD hub">
+        <img class="brand-mark" src="../pdg-logo.jpg" alt="PDG logo" />
+        <span>PROJECT PARADIGM</span>
+      </a>
+      <div class="dashboard-header-actions">
+        <nav class="division-nav" aria-label="VOD libraries">
+          <a href="/main.html">Main VODs</a>
+          <a href="/acad.html">Academy VODs</a>
+        </nav>
+        <button id="sign-out-button" class="button button-secondary dashboard-sign-out" type="button" hidden>
+          Sign out
+        </button>
+      </div>
+    </header>
+
+    <main class="dashboard-main">
+      <section class="dashboard-hero">
+        <p class="eyebrow"><span class="live-dot"></span> TEAM HUB</p>
+        <h1>Scrim room.<br /><span>Choose your side.</span></h1>
+        <p class="hero-description">
+          Add a VOD to the right team archive, or jump into a library to review.
+        </p>
+        <div class="dashboard-library-links">
+          <a class="dashboard-library-card" href="/main.html">
+            <span class="eyebrow">01 · MAIN ROSTER</span>
+            <strong>Main VODs</strong>
+            <span class="dashboard-card-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="dashboard-library-card" href="/acad.html">
+            <span class="eyebrow">02 · DEVELOPMENT ROSTER</span>
+            <strong>Academy VODs</strong>
+            <span class="dashboard-card-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="dashboard-content">
+        <aside class="submit-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">CONTRIBUTE</p>
+              <h2>Add a VOD</h2>
+            </div>
+            <span class="heading-icon" aria-hidden="true">+</span>
+          </div>
+
+          <p id="dashboard-notice" class="notice" role="status" hidden></p>
+
+          <form id="vod-form" class="vod-form" hidden>
+            <label for="youtube-url">YouTube link <span class="required">*</span></label>
+            <input id="youtube-url" name="youtubeUrl" type="url" placeholder="https://youtu.be/..." required />
+
+            <label for="vod-title">VOD title <span class="required">*</span></label>
+            <input
+              id="vod-title"
+              name="title"
+              type="text"
+              maxlength="100"
+              placeholder="e.g. Week 3 vs Team"
+              required
+            />
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="division">Team archive <span class="required">*</span></label>
+                <select id="division" name="division" required>
+                  <option value="main">Main</option>
+                  <option value="academy">Academy</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="opponent">Opponent <span class="required">*</span></label>
+                <input id="opponent" name="opponent" type="text" maxlength="80" placeholder="Team name" required />
+              </div>
+              <div class="field">
+                <label for="match-date">Date</label>
+                <input id="match-date" name="matchDate" type="date" />
+              </div>
+              <div class="field">
+                <label for="map-name">Map / game</label>
+                <input id="map-name" name="mapName" type="text" maxlength="80" placeholder="Map name" />
+              </div>
+            </div>
+
+            <label for="notes">Notes <span class="optional">(optional)</span></label>
+            <textarea id="notes" name="notes" rows="2" maxlength="500" placeholder="Anything to remember about this VOD?"></textarea>
+
+            <button id="submit-button" class="button button-primary" type="submit">
+              <span>Save to library</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+          </form>
+          <p class="privacy-note">Videos stay on YouTube. Choose the correct team archive before saving.</p>
+        </aside>
+
+        <section id="admin-panel" class="admin-panel dashboard-admin" aria-label="Admin account approvals" hidden>
+          <div class="admin-panel-heading">
+            <div>
+              <p class="eyebrow">ADMIN TOOLS</p>
+              <h2>Manage team access</h2>
+            </div>
+            <span class="admin-badge">ADMIN</span>
+          </div>
+          <p class="admin-description">
+            Approve a registered email to let that member sign in and access both VOD libraries.
+          </p>
+          <form id="admin-approval-form" class="admin-approval-form">
+            <label for="approve-email">Member email</label>
+            <div class="admin-approval-controls">
+              <input id="approve-email" name="email" type="email" placeholder="member@example.com" required />
+              <button id="approve-button" class="button button-primary" type="submit">Approve member</button>
+            </div>
+          </form>
+          <p id="admin-notice" class="notice admin-notice" role="status" hidden></p>
+          <div class="approved-heading">
+            <h3>Approved accounts</h3>
+            <span id="approved-count" class="approved-count">0</span>
+          </div>
+          <p id="approved-empty" class="approved-empty" hidden>No approved accounts yet.</p>
+          <ul id="approved-list" class="approved-list"></ul>
+        </section>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>PDG SCRIM ROOM</span>
+      <span>MAIN · ACADEMY</span>
+    </footer>
+
+    <script src="../config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../dashboard.js"></script>
+  </body>
+</html>
