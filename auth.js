@@ -98,6 +98,12 @@
       return false;
     }
     sessionStorage.setItem(loginMarker, "1");
+    const transition = document.getElementById("transition");
+    if (transition) {
+      transition.classList.add("transition-visible");
+      const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 500;
+      await new Promise((resolve) => window.setTimeout(resolve, delay));
+    }
     window.location.assign("/mainpage.html");
     return true;
   }

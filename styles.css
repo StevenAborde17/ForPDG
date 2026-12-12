@@ -19,6 +19,8 @@
 }
 
 body {
+  position: relative;
+  isolation: isolate;
   min-width: 320px;
   margin: 0;
   background:
@@ -131,6 +133,34 @@ main,
   min-height: 34px;
   padding: 0 11px;
   font-size: 10px;
+}
+
+#transition {
+  position: fixed;
+  inset: 0;
+  background: #74ea18;
+  display: grid;
+  place-items: center;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+#transition.transition-visible {
+  opacity: 1;
+}
+
+#transition img {
+  width: clamp(100px, 22vw, 190px);
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #transition {
+    transition-duration: 0.01ms;
+  }
 }
 
 .live-dot {
@@ -1054,26 +1084,90 @@ select:focus {
 }
 
 .splash-page {
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
+.splash-backdrop {
+  width: clamp(300px, 80vw, 500px);
+  aspect-ratio: 1;
+  position: fixed;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.14;
+  pointer-events: none;
+  mask-image: radial-gradient(circle, #000 35%, transparent 76%);
+}
+
+.splash-backdrop img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  margin: auto;
+  border: 3px solid rgb(116 234 24 / 45%);
+  border-radius: 50%;
+  box-shadow: 0 0 70px rgb(116 234 24 / 24%);
+}
+
+.splash-wave {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(116 234 24 / 65%);
+  border-radius: 50%;
+  animation: splash-wave 4.2s ease-out infinite;
+}
+
+.splash-wave-two {
+  animation-delay: 1.4s;
+}
+
+.splash-wave-three {
+  animation-delay: 2.8s;
+}
+
+.splash-wave-four {
+  animation-delay: 4.2s;
+}
+
+@keyframes splash-wave {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+
+  12% {
+    opacity: 0.8;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+}
+
 .splash-header {
   flex: 0 0 auto;
+  position: relative;
+  z-index: 1;
 }
 
 .splash-main {
   flex: 1;
+  position: relative;
+  z-index: 1;
 }
 
 .splash-hero {
   min-height: 535px;
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(270px, 0.8fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 40px;
   overflow: hidden;
   border-bottom: 1px solid rgb(255 255 255 / 7%);
 }
@@ -1081,6 +1175,7 @@ select:focus {
 .splash-copy {
   position: relative;
   z-index: 1;
+  max-width: 700px;
   padding: 48px 0;
 }
 
@@ -1120,7 +1215,17 @@ select:focus {
   padding: 0 18px;
 }
 
+.splash-actions .button-primary {
+  margin-top: 0;
+}
+
+.splash-actions .button-secondary {
+  min-height: 46px;
+}
+
 .splash-access-note {
+  margin-top: 20px;
+  margin-left: 5px;
   color: #858e80;
   font-size: 10px;
 }
@@ -1128,60 +1233,6 @@ select:focus {
 .splash-config-notice {
   max-width: 430px;
   margin-top: 16px;
-}
-
-.splash-emblem {
-  min-height: 390px;
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-
-.splash-emblem::before {
-  width: 250px;
-  height: 250px;
-  position: absolute;
-  border-radius: 50%;
-  background: rgb(116 234 24 / 8%);
-  content: "";
-  filter: blur(40px);
-}
-
-.splash-emblem img {
-  width: clamp(180px, 25vw, 260px);
-  aspect-ratio: 1;
-  position: relative;
-  z-index: 1;
-  border: 5px solid #13170f;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px rgb(116 234 24 / 35%), 0 0 65px rgb(116 234 24 / 10%);
-  object-fit: cover;
-}
-
-.emblem-ring {
-  position: absolute;
-  border: 1px solid rgb(116 234 24 / 13%);
-  border-radius: 50%;
-}
-
-.emblem-ring-outer {
-  width: 370px;
-  height: 370px;
-}
-
-.emblem-ring-inner {
-  width: 300px;
-  height: 300px;
-  border-color: rgb(116 234 24 / 9%);
-}
-
-.emblem-caption {
-  position: absolute;
-  bottom: 17px;
-  color: #839077;
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.23em;
 }
 
 .splash-features {
@@ -1220,6 +1271,8 @@ select:focus {
 
 .splash-footer {
   flex: 0 0 auto;
+  position: relative;
+  z-index: 1;
 }
 
 .modal-backdrop {
@@ -1350,6 +1403,13 @@ select:focus {
 }
 
 @media (max-width: 680px) {
+  .splash-backdrop {
+    width: clamp(210px, 64vw, 300px);
+    top: 45%;
+    left: 82%;
+    opacity: 0.11;
+  }
+
   .site-header:not(.splash-header) {
     height: auto;
     min-height: 65px;
@@ -1363,37 +1423,8 @@ select:focus {
     justify-content: space-between;
   }
 
-  .splash-hero {
-    min-height: 0;
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
   .splash-copy {
-    padding: 64px 0 14px;
-  }
-
-  .splash-emblem {
-    min-height: 290px;
-    grid-row: 1;
-  }
-
-  .splash-emblem img {
-    width: 175px;
-  }
-
-  .emblem-ring-outer {
-    width: 260px;
-    height: 260px;
-  }
-
-  .emblem-ring-inner {
-    width: 215px;
-    height: 215px;
-  }
-
-  .emblem-caption {
-    bottom: 7px;
+    padding: 64px 0 48px;
   }
 
   .splash-copy h1 {
@@ -1421,6 +1452,22 @@ select:focus {
 
   .feature-item {
     min-height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-wave {
+    animation: none;
+    opacity: 0.3;
+    transform: scale(1.3);
+  }
+
+  .splash-wave-two {
+    transform: scale(1.55);
+  }
+
+  .splash-wave-three {
+    transform: scale(1.8);
   }
 }
 

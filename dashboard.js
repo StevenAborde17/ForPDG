@@ -10,6 +10,7 @@
     : null;
 
   const accessCheck = document.getElementById("access-check");
+  const transition = document.getElementById("transition");
   const dashboardNotice = document.getElementById("dashboard-notice");
   const signOutButton = document.getElementById("sign-out-button");
   const vodForm = document.getElementById("vod-form");
@@ -28,6 +29,10 @@
   let currentUser = null;
   let isAdmin = false;
   let hasAccess = false;
+
+  if (transition) {
+    window.requestAnimationFrame(() => transition.classList.remove("transition-visible"));
+  }
 
   function showNotice(element, message, isError) {
     element.textContent = message;
@@ -67,6 +72,73 @@
       }
     }
     return videoId && /^[A-Za-z0-9_-]{11}$/.test(videoId) ? videoId : null;
+  }
+
+  function parseMatchDate(value) {
+    if (!value) return { date: null, error: null };
+    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+    if (!match) {
+      return { date: null, error: "Enter the date as MM/DD/YYYY." };
+    }
+
+    const month = Number(match[1]);
+    const day = Number(match[2]);
+    const year = Number(match[3]);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (year < 100) date.setUTCFullYear(year);
+    if (
+      year < 1 ||
+      date.getUTCFullYear() !== year ||
+      date.getUTCMonth() !== month - 1 ||
+      date.getUTCDate() !== day
+    ) {
+      return { date: null, error: "Enter a valid calendar date." };
+    }
+
+    return { date: `${match[3]}-${match[1]}-${match[2]}`, error: null };
+  }
+
+  async function loadFieldSuggestions(division) {
+    try {
+      const { data, error } = await supabase
+        .from("vods")
+        .select("opponent, map_name")
+        .eq("division", division);
+
+      if (error) return error.message;
+
+      const uniqueValues = (values) => {
+        const seen = new Set();
+        return values.filter((value) => {
+          const normalized = value.trim().toLocaleLowerCase();
+          if (!normalized || seen.has(normalized)) return false;
+          seen.add(normalized);
+          return true;
+        });
+      };
+      const opponents = uniqueValues((data || []).map((vod) => vod.opponent || ""));
+      const maps = uniqueValues((data || []).map((vod) => vod.map_name || ""));
+      const opponentOptions = document.getElementById("opponent-options");
+      const mapOptions = document.getElementById("map-options");
+
+      opponentOptions.replaceChildren(
+        ...opponents.map((value) => {
+          const option = document.createElement("option");
+          option.value = value;
+          return option;
+        }),
+      );
+      mapOptions.replaceChildren(
+        ...maps.map((value) => {
+          const option = document.createElement("option");
+          option.value = value;
+          return option;
+        }),
+      );
+      return null;
+    } catch (error) {
+      return error.message;
+    }
   }
 
   async function loadApprovedAccounts() {
@@ -239,13 +311,19 @@
       return;
     }
 
+    const parsedDate = parseMatchDate(String(formData.get("matchDate") || "").trim());
+    if (parsedDate.error) {
+      showNotice(dashboardNotice, parsedDate.error, true);
+      return;
+    }
+
     submitButton.disabled = true;
     submitButtonLabel.textContent = "Saving...";
     try {
       const { error } = await supabase.from("vods").insert({
         title: String(formData.get("title") || "").trim(),
         opponent: String(formData.get("opponent") || "").trim(),
-        match_date: formData.get("matchDate") || null,
+        match_date: parsedDate.date,
         map_name: String(formData.get("mapName") || "").trim() || null,
         youtube_video_id: youtubeVideoId,
         notes: String(formData.get("notes") || "").trim() || null,
@@ -261,12 +339,26 @@
       const savedDivision = division === "academy" ? "Academy" : "Main";
       vodForm.reset();
       divisionSelect.value = division;
-      showNotice(dashboardNotice, `${savedDivision} VOD saved. Open its page to view it.`, false);
+      const suggestionError = await loadFieldSuggestions(division);
+      showNotice(
+        dashboardNotice,
+        suggestionError
+          ? `${savedDivision} VOD saved, but suggestions could not be refreshed: ${suggestionError}`
+          : `${savedDivision} VOD saved. Open its page to view it.`,
+        Boolean(suggestionError),
+      );
     } catch (error) {
       showNotice(dashboardNotice, `Could not save this VOD: ${error.message}`, true);
     } finally {
       submitButton.disabled = false;
       submitButtonLabel.textContent = "Save to library";
+    }
+  });
+
+  divisionSelect.addEventListener("change", async () => {
+    const error = await loadFieldSuggestions(divisionSelect.value);
+    if (error) {
+      showNotice(dashboardNotice, `Could not load saved opponent and map suggestions: ${error}`, true);
     }
   });
 
@@ -297,5 +389,12 @@
     }
   });
 
-  initialize();
+  initialize().then(async () => {
+    if (supabase && hasAccess) {
+      const error = await loadFieldSuggestions(divisionSelect.value);
+      if (error) {
+        showNotice(dashboardNotice, `Could not load saved opponent and map suggestions: ${error}`, true);
+      }
+    }
+  });
 })();

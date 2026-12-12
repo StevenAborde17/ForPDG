@@ -15,10 +15,18 @@
     <link rel="stylesheet" href="../styles.css" />
   </head>
   <body class="auth-pending">
-    <div id="access-check" class="access-check" role="status">Checking your team access…</div>
+    <div id="transition" class="transition-visible" aria-hidden="true">
+      <img src="../pdg-logo.svg" alt="" />
+    </div>
+    <div class="splash-backdrop" aria-hidden="true">
+      <span class="splash-wave splash-wave-one"></span>
+      <span class="splash-wave splash-wave-two"></span>
+      <span class="splash-wave splash-wave-three"></span>
+      <img src="../pdg-logo.svg" alt="" />
+    </div>
     <header class="site-header">
       <a class="brand" href="/mainpage.html" aria-label="PDG Scrim VOD hub">
-        <img class="brand-mark" src="../pdg-logo.jpg" alt="PDG logo" />
+        <img class="brand-mark" src="../pdg-logo.svg" alt="PDG logo" />
         <span>PROJECT PARADIGM</span>
       </a>
       <div class="dashboard-header-actions">
@@ -89,15 +97,43 @@
               </div>
               <div class="field">
                 <label for="opponent">Opponent <span class="required">*</span></label>
-                <input id="opponent" name="opponent" type="text" maxlength="80" placeholder="Team name" required />
+                <input
+                  id="opponent"
+                  name="opponent"
+                  type="text"
+                  maxlength="80"
+                  placeholder="Team name"
+                  list="opponent-options"
+                  autocomplete="off"
+                  required
+                />
+                <datalist id="opponent-options"></datalist>
               </div>
               <div class="field">
                 <label for="match-date">Date</label>
-                <input id="match-date" name="matchDate" type="date" />
+                <input
+                  id="match-date"
+                  name="matchDate"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="mm/dd/yyyy"
+                  pattern="\d{2}/\d{2}/\d{4}"
+                  title="Enter a date as mm/dd/yyyy"
+                  autocomplete="off"
+                />
               </div>
               <div class="field">
                 <label for="map-name">Map / game</label>
-                <input id="map-name" name="mapName" type="text" maxlength="80" placeholder="Map name" />
+                <input
+                  id="map-name"
+                  name="mapName"
+                  type="text"
+                  maxlength="80"
+                  placeholder="Map name"
+                  list="map-options"
+                  autocomplete="off"
+                />
+                <datalist id="map-options"></datalist>
               </div>
             </div>
 

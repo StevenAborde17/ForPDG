@@ -18,14 +18,20 @@
     <link rel="stylesheet" href="../styles.css" />
   </head>
   <body class="splash-page">
+    <div id="transition" aria-hidden="true">
+      <img src="../pdg-logo.svg" alt="" />
+    </div>
+    <div class="splash-backdrop" aria-hidden="true">
+      <span class="splash-wave splash-wave-one"></span>
+      <span class="splash-wave splash-wave-two"></span>
+      <span class="splash-wave splash-wave-three"></span>
+      <img src="../pdg-logo.svg" alt="" />
+    </div>
     <header class="site-header splash-header">
       <a class="brand" href="/" aria-label="PDG Scrim Room home">
-        <img class="brand-mark" src="../pdg-logo.jpg" alt="PDG logo" />
+        <img class="brand-mark" src="../pdg-logo.svg" alt="PDG logo" />
         <span>PDG <span class="brand-light">SCRIM ROOM</span></span>
       </a>
-      <button class="button button-secondary" type="button" data-open-auth="login">
-        Member login
-      </button>
     </header>
 
     <main class="splash-main">
@@ -42,15 +48,12 @@
               <span>Request team access</span>
               <span aria-hidden="true">↗</span>
             </button>
-            <span class="splash-access-note">Access is reviewed by a team admin.</span>
+            <button class="button button-secondary" type="button" data-open-auth="login">
+              <span>Member login</span>
+            </button>
           </div>
+          <p><span class="splash-access-note">Access is reviewed by a team admin.</span></p>
           <p id="splash-config-notice" class="notice notice-warning splash-config-notice" role="status" hidden></p>
-        </div>
-        <div class="splash-emblem" aria-hidden="true">
-          <div class="emblem-ring emblem-ring-outer"></div>
-          <div class="emblem-ring emblem-ring-inner"></div>
-          <img src="../pdg-logo.jpg" alt="" />
-          <span class="emblem-caption">PLAY · REVIEW · IMPROVE</span>
         </div>
       </section>
 
@@ -94,7 +97,7 @@
       >
         <button id="close-auth" class="modal-close" type="button" aria-label="Close dialog">×</button>
         <div class="modal-brand">
-          <img src="../pdg-logo.jpg" alt="" />
+          <img src="../pdg-logo.svg" alt="" />
           <span class="eyebrow">PDG SCRIM ROOM</span>
         </div>
         <p id="auth-mode-label" class="eyebrow modal-eyebrow">MEMBER ACCESS</p>

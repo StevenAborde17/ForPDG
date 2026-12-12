@@ -30,6 +30,7 @@ const files = new Map([
   ["/auth.js", ["auth.js", "text/javascript; charset=utf-8"]],
   ["/dashboard.js", ["dashboard.js", "text/javascript; charset=utf-8"]],
   ["/client.js", ["client.js", "text/javascript; charset=utf-8"]],
+  ["/pdg-logo.svg", ["pdg-logo.svg", "image/svg+xml"]],
   ["/pdg-logo.jpg", ["pdg-logo.jpg", "image/jpeg"]],
 ]);
 

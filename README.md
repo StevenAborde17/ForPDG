@@ -36,6 +36,8 @@ node app.js
 
 Open `http://localhost:8000/` (served from `public/splashindex.html`) to log in. The splash clears any remembered Supabase session, so users must explicitly sign in or register before reaching the hub. After approval, members arrive at `public/mainpage.html`, where the upload form's **Team archive** dropdown selects Main or Academy. Open `main.html` or `acad.html` to view each separate VOD list. Keep the terminal running while you use the site; press Ctrl+C to stop the server. The server uses Node.js built-ins, so no package installation is required. Set the `PORT` environment variable if you need a different port. The Node server also serves the PDG logo asset from the project root.
 
+The opponent and map fields suggest previously saved values for the selected team, while still allowing new text. Optional match dates use `MM/DD/YYYY`.
+
 For deployment, run this Node.js server on a host that supports Node apps and use the deployed site URL in Supabase's authentication URL settings.
 
 ## Access and privacy

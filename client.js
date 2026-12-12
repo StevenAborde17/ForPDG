@@ -43,18 +43,19 @@
     accessCheck.hidden = true;
   }
 
+  const transition = document.getElementById("transition");
+  if (transition) {
+    window.requestAnimationFrame(() => transition.classList.remove("transition-visible"));
+  }
+
   function redirectToSplash(reason) {
     window.location.replace(`/?${reason}=1`);
   }
 
   function formatDate(value) {
     if (!value) return null;
-    const date = new Date(`${value}T00:00:00`);
-    return new Intl.DateTimeFormat(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    }).format(date);
+    const [year, month, day] = value.split("-");
+    return `${month}/${day}/${year}`;
   }
 
   function makeTag(text) {
