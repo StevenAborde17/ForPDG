@@ -13,6 +13,7 @@
   const transition = document.getElementById("transition");
   const dashboardNotice = document.getElementById("dashboard-notice");
   const signOutButton = document.getElementById("sign-out-button");
+  const roleBadge = document.getElementById("user-role-badge");
   const vodForm = document.getElementById("vod-form");
   const submitButton = document.getElementById("submit-button");
   const submitButtonLabel = submitButton.querySelector("span");
@@ -25,6 +26,13 @@
   const approvedList = document.getElementById("approved-list");
   const approvedCount = document.getElementById("approved-count");
   const approvedEmpty = document.getElementById("approved-empty");
+  const archivistAccessForm = document.getElementById("archivist-access-form");
+  const archivistAccount = document.getElementById("archivist-account");
+  const mainDivisionAccess = document.getElementById("main-division-access");
+  const academyDivisionAccess = document.getElementById("academy-division-access");
+  const saveArchivistAccessButton = document.getElementById("save-archivist-access-button");
+  const archivistAccessEmpty = document.getElementById("archivist-access-empty");
+  const archivistAccessNotice = document.getElementById("archivist-access-notice");
 
   let currentUser = null;
   let isAdmin = false;
@@ -143,46 +151,115 @@
 
   async function loadApprovedAccounts() {
     try {
-      const { data, error } = await supabase
-        .from("authorized_submitters")
-        .select("email")
-        .order("email", { ascending: true });
-
+      const [accountsResult, adminsResult, divisionsResult] = await Promise.all([
+        supabase.from("authorized_submitters").select("email").order("email", { ascending: true }),
+        supabase.from("admin_emails").select("email"),
+        supabase.from("archivist_divisions").select("email, division"),
+      ]);
+      const error = accountsResult.error || adminsResult.error || divisionsResult.error;
       if (error) {
-        showNotice(adminNotice, `Could not load approved accounts: ${error.message}`, true);
+        showNotice(adminNotice, `Could not load team roles: ${error.message}`, true);
         return;
       }
 
       approvedList.replaceChildren();
-      const accounts = data || [];
+      const accounts = accountsResult.data || [];
+      const adminEmails = new Set((adminsResult.data || []).map((account) => account.email.toLowerCase()));
+      const divisionsByEmail = new Map();
+      (divisionsResult.data || []).forEach((assignment) => {
+        const email = assignment.email.toLowerCase();
+        if (!divisionsByEmail.has(email)) divisionsByEmail.set(email, []);
+        divisionsByEmail.get(email).push(assignment.division);
+      });
       approvedCount.textContent = String(accounts.length);
       approvedEmpty.hidden = accounts.length > 0;
 
       accounts.forEach((account) => {
         const item = document.createElement("li");
         item.className = "approved-row";
+        const accountInfo = document.createElement("div");
+        accountInfo.className = "approved-account-info";
         const email = document.createElement("span");
         email.className = "approved-email";
         email.textContent = account.email;
+        const accountEmail = account.email.toLowerCase();
+        const isAdminAccount = adminEmails.has(accountEmail);
+        const assignedDivisions = divisionsByEmail.get(accountEmail) || [];
+        const role = document.createElement("span");
+        role.className = "approved-account-role";
+        role.textContent = isAdminAccount
+          ? "Admin"
+          : `Archivist · ${assignedDivisions.length ? assignedDivisions.map((division) => division === "main" ? "Main" : "Academy").join(", ") : "No archives assigned"}`;
+        accountInfo.append(email, role);
         const removeButton = document.createElement("button");
-        const isCurrentAdmin = account.email === currentUser.email.toLowerCase();
         removeButton.className = "remove-approved-button";
         removeButton.type = "button";
-        removeButton.textContent = isCurrentAdmin ? "Admin" : "Revoke";
-        removeButton.disabled = isCurrentAdmin;
+        removeButton.textContent = isAdminAccount ? "Admin" : "Revoke";
+        removeButton.disabled = isAdminAccount;
         removeButton.setAttribute(
           "aria-label",
-          isCurrentAdmin ? `${account.email} is the current admin` : `Revoke access for ${account.email}`,
+          isAdminAccount ? `${account.email} is an admin account` : `Revoke access for ${account.email}`,
         );
-        if (!isCurrentAdmin) {
+        if (!isAdminAccount) {
           removeButton.addEventListener("click", () => revokeApproval(account.email, removeButton));
         }
-        item.append(email, removeButton);
+        item.append(accountInfo, removeButton);
         approvedList.append(item);
       });
+
+      const previousSelection = archivistAccount.value;
+      const archivists = accounts.filter((account) => !adminEmails.has(account.email.toLowerCase()));
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Select an approved archivist";
+      archivistAccount.replaceChildren(placeholder);
+      archivists.forEach((account) => {
+        const option = document.createElement("option");
+        option.value = account.email;
+        option.textContent = account.email;
+        archivistAccount.append(option);
+      });
+      archivistAccount.disabled = archivists.length === 0;
+      saveArchivistAccessButton.disabled = archivists.length === 0;
+      archivistAccessEmpty.hidden = archivists.length > 0;
+      archivistAccount.value = archivists.some((account) => account.email === previousSelection)
+        ? previousSelection
+        : archivists[0]?.email || "";
+      await loadArchivistAssignments();
     } catch (error) {
-      showNotice(adminNotice, `Could not load approved accounts: ${error.message}`, true);
+      showNotice(adminNotice, `Could not load team roles: ${error.message}`, true);
     }
+  }
+
+  async function loadArchivistAssignments() {
+    mainDivisionAccess.checked = false;
+    academyDivisionAccess.checked = false;
+    if (!archivistAccount.value) return;
+
+    try {
+      const { data, error } = await supabase
+        .from("archivist_divisions")
+        .select("division")
+        .eq("email", archivistAccount.value);
+
+      if (error) {
+        showNotice(archivistAccessNotice, `Could not load archive access: ${error.message}`, true);
+        return;
+      }
+
+      const assignedDivisions = new Set((data || []).map((assignment) => assignment.division));
+      mainDivisionAccess.checked = assignedDivisions.has("main");
+      academyDivisionAccess.checked = assignedDivisions.has("academy");
+      hideNotice(archivistAccessNotice);
+    } catch (error) {
+      showNotice(archivistAccessNotice, `Could not load archive access: ${error.message}`, true);
+    }
+  }
+
+  function configureDivisionLinks(assignedDivisions) {
+    document.querySelectorAll("[data-division-link]").forEach((link) => {
+      link.hidden = !isAdmin && !assignedDivisions.has(link.dataset.divisionLink);
+    });
   }
 
   async function revokeApproval(email, button) {
@@ -259,8 +336,26 @@
         return;
       }
 
+      roleBadge.textContent = isAdmin ? "Admin" : "Archivist";
+      roleBadge.hidden = false;
       signOutButton.hidden = false;
       vodForm.hidden = false;
+      let assignedDivisions = new Set(["main", "academy"]);
+      if (!isAdmin) {
+        const { data: assignments, error: assignmentError } = await supabase
+          .from("archivist_divisions")
+          .select("division")
+          .eq("email", email);
+
+        if (assignmentError) {
+          configureDivisionLinks(new Set());
+          showNotice(dashboardNotice, `Could not load your archive access: ${assignmentError.message}`, true);
+          revealPage();
+          return;
+        }
+        assignedDivisions = new Set((assignments || []).map((assignment) => assignment.division));
+      }
+      configureDivisionLinks(assignedDivisions);
       if (isAdmin) {
         adminPanel.hidden = false;
         await loadApprovedAccounts();
@@ -359,6 +454,47 @@
     const error = await loadFieldSuggestions(divisionSelect.value);
     if (error) {
       showNotice(dashboardNotice, `Could not load saved opponent and map suggestions: ${error}`, true);
+    }
+  });
+
+  archivistAccount.addEventListener("change", loadArchivistAssignments);
+
+  archivistAccessForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!supabase || !currentUser || !isAdmin) return;
+
+    const email = archivistAccount.value;
+    if (!email) {
+      showNotice(archivistAccessNotice, "Select an approved archivist.", true);
+      return;
+    }
+
+    const selectedDivisions = [];
+    if (mainDivisionAccess.checked) selectedDivisions.push("main");
+    if (academyDivisionAccess.checked) selectedDivisions.push("academy");
+
+    saveArchivistAccessButton.disabled = true;
+    hideNotice(archivistAccessNotice);
+    try {
+      const { error } = await supabase.rpc("set_archivist_divisions", {
+        target_email: email,
+        selected_divisions: selectedDivisions,
+      });
+
+      if (error) {
+        showNotice(archivistAccessNotice, `Could not update archive access: ${error.message}`, true);
+        return;
+      }
+
+      const archiveLabel = selectedDivisions.length
+        ? selectedDivisions.map((division) => division === "main" ? "Main" : "Academy").join(", ")
+        : "no archives";
+      await loadApprovedAccounts();
+      showNotice(archivistAccessNotice, `${email} can view: ${archiveLabel}.`, false);
+    } catch (error) {
+      showNotice(archivistAccessNotice, `Could not update archive access: ${error.message}`, true);
+    } finally {
+      saveArchivistAccessButton.disabled = archivistAccount.disabled;
     }
   });
 

@@ -11,14 +11,19 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 
 const files = new Map([
   ["/", ["public/splashindex.html", "text/html; charset=utf-8"]],
+  ["/splashindex", ["public/splashindex.html", "text/html; charset=utf-8"]],
   ["/splashindex.html", ["public/splashindex.html", "text/html; charset=utf-8"]],
   ["/public", ["public/splashindex.html", "text/html; charset=utf-8"]],
   ["/public/", ["public/splashindex.html", "text/html; charset=utf-8"]],
+  ["/mainpage", ["public/mainpage.html", "text/html; charset=utf-8"]],
   ["/mainpage.html", ["public/mainpage.html", "text/html; charset=utf-8"]],
   ["/smainpage.html", ["public/mainpage.html", "text/html; charset=utf-8"]],
+  ["/main", ["public/main.html", "text/html; charset=utf-8"]],
   ["/library", ["public/main.html", "text/html; charset=utf-8"]],
   ["/library/", ["public/main.html", "text/html; charset=utf-8"]],
   ["/main.html", ["public/main.html", "text/html; charset=utf-8"]],
+  ["/acad", ["public/acad.html", "text/html; charset=utf-8"]],
+  ["/academy", ["public/acad.html", "text/html; charset=utf-8"]],
   ["/acad.html", ["public/acad.html", "text/html; charset=utf-8"]],
   ["/academy.html", ["public/acad.html", "text/html; charset=utf-8"]],
   ["/main-vods", ["public/main.html", "text/html; charset=utf-8"]],
@@ -41,12 +46,28 @@ const server = http.createServer(async (request, response) => {
     return;
   }
 
-  let pathname;
+  let requestUrl;
   try {
-    pathname = new URL(request.url, "http://localhost").pathname;
+    requestUrl = new URL(request.url, "http://localhost");
   } catch {
     response.writeHead(400);
     response.end("Bad request");
+    return;
+  }
+
+  const pathname = requestUrl.pathname;
+  const redirects = new Map([
+    ["/splashindex.html", "/"],
+    ["/mainpage.html", "/mainpage"],
+    ["/smainpage.html", "/mainpage"],
+    ["/main.html", "/main"],
+    ["/acad.html", "/acad"],
+    ["/academy.html", "/acad"],
+  ]);
+  const redirect = redirects.get(pathname);
+  if (redirect) {
+    response.writeHead(308, { Location: `${redirect}${requestUrl.search}` });
+    response.end();
     return;
   }
 

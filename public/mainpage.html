@@ -24,16 +24,18 @@
       <span class="splash-wave splash-wave-three"></span>
       <img src="../pdg-logo.svg" alt="" />
     </div>
+    <div id="access-check" class="access-check" role="status">Checking your team access…</div>
     <header class="site-header">
-      <a class="brand" href="/mainpage.html" aria-label="PDG Scrim VOD hub">
+      <a class="brand" href="/mainpage" aria-label="PDG Scrim VOD hub">
         <img class="brand-mark" src="../pdg-logo.svg" alt="PDG logo" />
         <span>PROJECT PARADIGM</span>
       </a>
       <div class="dashboard-header-actions">
         <nav class="division-nav" aria-label="VOD libraries">
-          <a href="/main.html">Main VODs</a>
-          <a href="/acad.html">Academy VODs</a>
+          <a href="/main" data-division-link="main">Main VODs</a>
+          <a href="/acad" data-division-link="academy">Academy VODs</a>
         </nav>
+        <span id="user-role-badge" class="role-badge" hidden></span>
         <button id="sign-out-button" class="button button-secondary dashboard-sign-out" type="button" hidden>
           Sign out
         </button>
@@ -48,12 +50,12 @@
           Add a VOD to the right team archive, or jump into a library to review.
         </p>
         <div class="dashboard-library-links">
-          <a class="dashboard-library-card" href="/main.html">
+          <a class="dashboard-library-card" href="/main" data-division-link="main">
             <span class="eyebrow">01 · MAIN ROSTER</span>
             <strong>Main VODs</strong>
             <span class="dashboard-card-arrow" aria-hidden="true">↗</span>
           </a>
-          <a class="dashboard-library-card" href="/acad.html">
+          <a class="dashboard-library-card" href="/acad" data-division-link="academy">
             <span class="eyebrow">02 · DEVELOPMENT ROSTER</span>
             <strong>Academy VODs</strong>
             <span class="dashboard-card-arrow" aria-hidden="true">↗</span>
@@ -148,7 +150,7 @@
           <p class="privacy-note">Videos stay on YouTube. Choose the correct team archive before saving.</p>
         </aside>
 
-        <section id="admin-panel" class="admin-panel dashboard-admin" aria-label="Admin account approvals" hidden>
+        <section id="admin-panel" class="admin-panel dashboard-admin" aria-label="Admin team access" hidden>
           <div class="admin-panel-heading">
             <div>
               <p class="eyebrow">ADMIN TOOLS</p>
@@ -157,7 +159,7 @@
             <span class="admin-badge">ADMIN</span>
           </div>
           <p class="admin-description">
-            Approve a registered email to let that member sign in and access both VOD libraries.
+            Approved non-admin members are Archivists. They can upload to either archive; assign which archives they can view below.
           </p>
           <form id="admin-approval-form" class="admin-approval-form">
             <label for="approve-email">Member email</label>
@@ -166,6 +168,29 @@
               <button id="approve-button" class="button button-primary" type="submit">Approve member</button>
             </div>
           </form>
+          <div class="archivist-access-management">
+            <div class="approved-heading">
+              <h3>Archivist archive access</h3>
+            </div>
+            <form id="archivist-access-form" class="archivist-access-form">
+              <label for="archivist-account">Approved archivist</label>
+              <select id="archivist-account" name="archivistEmail" required>
+                <option value="">Select an approved archivist</option>
+              </select>
+              <fieldset class="archivist-division-options">
+                <legend>Archives this archivist can view</legend>
+                <label><input id="main-division-access" type="checkbox" value="main" /> Main</label>
+                <label><input id="academy-division-access" type="checkbox" value="academy" /> Academy</label>
+              </fieldset>
+              <button id="save-archivist-access-button" class="button button-primary" type="submit">
+                Save view access
+              </button>
+            </form>
+            <p id="archivist-access-empty" class="approved-empty" hidden>
+              Approve a non-admin account before assigning archive access.
+            </p>
+            <p id="archivist-access-notice" class="notice admin-notice" role="status" hidden></p>
+          </div>
           <p id="admin-notice" class="notice admin-notice" role="status" hidden></p>
           <div class="approved-heading">
             <h3>Approved accounts</h3>

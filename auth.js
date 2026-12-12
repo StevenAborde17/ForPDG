@@ -104,7 +104,7 @@
       const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 500;
       await new Promise((resolve) => window.setTimeout(resolve, delay));
     }
-    window.location.assign("/mainpage.html");
+    window.location.assign("/mainpage");
     return true;
   }
 
