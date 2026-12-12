@@ -40,6 +40,12 @@ The opponent and map fields suggest previously saved values for the selected tea
 
 For deployment, run this Node.js server on a host that supports Node apps and use the deployed site URL in Supabase's authentication URL settings.
 
+### Deploy to Vercel
+
+Import this GitHub repository into Vercel. The included `vercel.json` builds a static output containing the pages and their shared assets; Vercel serves `index.html` at `/`. Set the Vercel production branch to the branch you want to publish. Pushes to that branch deploy automatically, and pull requests get preview deployments.
+
+The browser uses the Supabase project URL and publishable (or legacy `anon`) key from `config.js`. Set the deployed domain as the Supabase Site URL and add it to the allowed redirect URLs. Never put a `service_role` key in the client configuration.
+
 ## Access and privacy
 
 The splash page is public, but the hub and VOD pages require an approved account. The `authorized_submitters` table is the admin-managed approval list. Members can remove VODs they submitted, and admins can remove any VOD. YouTube videos must also be playable to approved viewers (for example, Unlisted videos can be embedded, while Private videos generally cannot be viewed by people who lack YouTube access).
