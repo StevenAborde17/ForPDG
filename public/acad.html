@@ -23,15 +23,16 @@
     </div>
     <div id="access-check" class="access-check" role="status">Checking your team access…</div>
     <header class="site-header">
-      <a class="brand" href="/mainpage.html" aria-label="PDG Scrim VOD hub">
+      <a class="brand" href="/mainpage" aria-label="PDG Scrim VOD hub">
         <img class="brand-mark" src="../pdg-logo.svg" alt="PDG logo" />
         <span>PROJECT PARADIGM</span>
       </a>
       <div class="dashboard-header-actions">
         <nav class="division-nav" aria-label="VOD libraries">
-          <a href="/main.html">Main VODs</a>
-          <a class="active" href="/acad.html" aria-current="page">Academy VODs</a>
+          <a href="/main" data-division-link="main">Main VODs</a>
+          <a class="active" href="/acad" data-division-link="academy" aria-current="page">Academy VODs</a>
         </nav>
+        <span id="user-role-badge" class="role-badge" hidden></span>
         <button id="sign-out-button" class="button button-secondary dashboard-sign-out" type="button" hidden>Sign out</button>
       </div>
     </header>

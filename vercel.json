@@ -2,17 +2,19 @@
   "version": 2,
   "buildCommand": "node build.js",
   "outputDirectory": "dist",
+  "cleanUrls": true,
   "rewrites": [
-    { "source": "/", "destination": "/index.html" },
-    { "source": "/public", "destination": "/index.html" },
-    { "source": "/public/", "destination": "/index.html" },
-    { "source": "/smainpage.html", "destination": "/mainpage.html" },
-    { "source": "/library", "destination": "/main.html" },
-    { "source": "/library/", "destination": "/main.html" },
-    { "source": "/academy.html", "destination": "/acad.html" },
-    { "source": "/main-vods", "destination": "/main.html" },
-    { "source": "/main-vods/", "destination": "/main.html" },
-    { "source": "/academy-vods", "destination": "/acad.html" },
-    { "source": "/academy-vods/", "destination": "/acad.html" }
+    { "source": "/public", "destination": "/" },
+    { "source": "/public/", "destination": "/" },
+    { "source": "/smainpage", "destination": "/mainpage" },
+    { "source": "/smainpage.html", "destination": "/mainpage" },
+    { "source": "/library", "destination": "/main" },
+    { "source": "/library/", "destination": "/main" },
+    { "source": "/academy", "destination": "/acad" },
+    { "source": "/academy.html", "destination": "/acad" },
+    { "source": "/main-vods", "destination": "/main" },
+    { "source": "/main-vods/", "destination": "/main" },
+    { "source": "/academy-vods", "destination": "/acad" },
+    { "source": "/academy-vods/", "destination": "/acad" }
   ]
 }

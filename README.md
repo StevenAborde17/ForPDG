@@ -17,14 +17,16 @@ The updated `supabase.sql` seeds `stevenkeilaborde@gmail.com` as the first admin
 
 Members create accounts in the registration modal and choose their own passwords. After registration (and email confirmation, if enabled), sign in as the admin and use **Manage team access** on `mainpage.html` to approve or revoke an email. Admins can also approve an address before the person registers.
 
-Only signed-in approved accounts and admins can enter the library or read/add VODs. The admin panel changes the `authorized_submitters` table; approvals can also be managed from the Supabase SQL Editor.
+Admins can read every archive, upload VODs to either division, manage approved accounts and archive assignments, and delete any VOD. Approved non-admin accounts are Archivists: they can upload to either division, view only the Main and/or Academy archives assigned by an admin, and cannot delete VODs. New Archivists have no archive-view access until an admin assigns at least one division in **Manage team access** on the hub. These restrictions are enforced by Supabase row-level security, not just by hidden page links.
+
+The admin panel changes the `authorized_submitters` and `archivist_divisions` tables; approvals can also be managed from the Supabase SQL Editor.
 
 ```sql
 delete from public.authorized_submitters
 where email = 'member@example.com';
 ```
 
-If you already ran an earlier version of `supabase.sql`, run the updated file again to create the admin table, seed the first admin, add the VOD division column, and replace the old public-read policy. Existing VODs are assigned to Main by default. Admin accounts are not self-manageable from the website; only a project owner running SQL can add or remove admins.
+If you already ran an earlier version of `supabase.sql`, run the updated file again to create the admin and archivist-assignment tables, seed the first admin, add the VOD division column, and replace the old public-read policy. Existing VODs are assigned to Main by default. Admin accounts are not self-manageable from the website; only a project owner running SQL can add or remove admins.
 
 ## Run locally
 
@@ -34,7 +36,7 @@ After setting up `config.js`, run the Node.js server from the project root:
 node app.js
 ```
 
-Open `http://localhost:8000/` (served from `public/splashindex.html`) to log in. The splash clears any remembered Supabase session, so users must explicitly sign in or register before reaching the hub. After approval, members arrive at `public/mainpage.html`, where the upload form's **Team archive** dropdown selects Main or Academy. Open `main.html` or `acad.html` to view each separate VOD list. Keep the terminal running while you use the site; press Ctrl+C to stop the server. The server uses Node.js built-ins, so no package installation is required. Set the `PORT` environment variable if you need a different port. The Node server also serves the PDG logo asset from the project root.
+Open `http://localhost:8000/` (served from `public/splashindex.html`) to log in. The splash clears any remembered Supabase session, so users must explicitly sign in or register before reaching the hub. After approval, members arrive at `/mainpage`, where the upload form's **Team archive** dropdown selects Main or Academy. Open `/main` or `/acad` to view each separate VOD list. The public URLs omit `.html`; old `.html` links redirect to the clean paths. Keep the terminal running while you use the site; press Ctrl+C to stop the server. The server uses Node.js built-ins, so no package installation is required. Set the `PORT` environment variable if you need a different port. The Node server also serves the PDG logo asset from the project root.
 
 The opponent and map fields suggest previously saved values for the selected team, while still allowing new text. Optional match dates use `MM/DD/YYYY`.
 
@@ -48,4 +50,4 @@ The browser uses the Supabase project URL and publishable (or legacy `anon`) key
 
 ## Access and privacy
 
-The splash page is public, but the hub and VOD pages require an approved account. The `authorized_submitters` table is the admin-managed approval list. Members can remove VODs they submitted, and admins can remove any VOD. YouTube videos must also be playable to approved viewers (for example, Unlisted videos can be embedded, while Private videos generally cannot be viewed by people who lack YouTube access).
+The splash page is public, but the hub and VOD pages require an approved account. The `authorized_submitters` table is the admin-managed approval list, and `archivist_divisions` stores which libraries each Archivist can view. Only admins can delete VODs. YouTube videos must also be playable to approved viewers (for example, Unlisted videos can be embedded, while Private videos generally cannot be viewed by people who lack YouTube access).

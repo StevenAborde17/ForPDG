@@ -135,6 +135,20 @@ main,
   font-size: 10px;
 }
 
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border: 1px solid rgb(116 234 24 / 25%);
+  border-radius: 999px;
+  background: rgb(116 234 24 / 7%);
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
 #transition {
   position: fixed;
   inset: 0;
@@ -352,6 +366,54 @@ h1 span {
   white-space: nowrap;
 }
 
+.archivist-access-management {
+  margin-top: 21px;
+  padding-top: 17px;
+  border-top: 1px solid rgb(255 255 255 / 8%);
+}
+
+.archivist-access-management .approved-heading {
+  justify-content: flex-start;
+  margin-top: 0;
+}
+
+.archivist-access-form {
+  display: grid;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.archivist-division-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin: 3px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #333a30;
+  border-radius: 7px;
+}
+
+.archivist-division-options legend {
+  padding: 0 5px;
+  color: #d7ddcf;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.archivist-division-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.archivist-division-options input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
 .notice.admin-notice {
   margin-top: 20px;
   margin-bottom: 0;
@@ -400,10 +462,22 @@ h1 span {
 }
 
 .approved-email {
+  min-width: 0;
   overflow: hidden;
   color: #cbd3c2;
   font-size: 10px;
   text-overflow: ellipsis;
+}
+
+.approved-account-info {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.approved-account-role {
+  color: #9da694;
+  font-size: 9px;
 }
 
 .remove-approved-button {
@@ -1405,8 +1479,6 @@ select:focus {
 @media (max-width: 680px) {
   .splash-backdrop {
     width: clamp(210px, 64vw, 300px);
-    top: 45%;
-    left: 82%;
     opacity: 0.11;
   }
 
@@ -1420,6 +1492,7 @@ select:focus {
 
   .dashboard-header-actions {
     width: 100%;
+    flex-wrap: wrap;
     justify-content: space-between;
   }
 

@@ -24,16 +24,18 @@
       <span class="splash-wave splash-wave-three"></span>
       <img src="../pdg-logo.svg" alt="" />
     </div>
+    <div id="access-check" class="access-check" role="status">Checking your team access…</div>
     <header class="site-header dashboard-header">
-      <a class="brand" href="/mainpage.html" aria-label="PDG Scrim VOD hub">
+      <a class="brand" href="/mainpage" aria-label="PDG Scrim VOD hub">
         <img class="brand-mark" src="../pdg-logo.svg" alt="PDG logo" />
         <span>PROJECT PARADIGM</span>
       </a>
       <div class="dashboard-header-actions">
         <nav class="division-nav" aria-label="VOD libraries">
-          <a class="active" href="/main.html" aria-current="page">Main VODs</a>
-          <a href="/acad.html">Academy VODs</a>
+          <a class="active" href="/main" data-division-link="main" aria-current="page">Main VODs</a>
+          <a href="/acad" data-division-link="academy">Academy VODs</a>
         </nav>
+        <span id="user-role-badge" class="role-badge" hidden></span>
         <button id="sign-out-button" class="button button-secondary dashboard-sign-out" type="button" hidden>Sign out</button>
       </div>
     </header>

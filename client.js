@@ -13,6 +13,7 @@
   const divisionLabel = currentDivision === "academy" ? "Academy" : "Main";
   const accessCheck = document.getElementById("access-check");
   const signOutButton = document.getElementById("sign-out-button");
+  const roleBadge = document.getElementById("user-role-badge");
   const vodCount = document.getElementById("vod-count");
   const archiveStatus = document.getElementById("archive-status");
   const libraryNotice = document.getElementById("library-notice");
@@ -126,7 +127,7 @@
         content.append(notes);
       }
 
-      if (isAdmin || vod.submitted_by === currentUser.id) {
+      if (isAdmin) {
         const actions = document.createElement("div");
         actions.className = "vod-card-actions";
         const removeButton = document.createElement("button");
@@ -270,7 +271,43 @@
         return;
       }
 
+      roleBadge.textContent = isAdmin ? "Admin" : "Archivist";
+      roleBadge.hidden = false;
       signOutButton.hidden = false;
+
+      if (!isAdmin) {
+        const { data: assignments, error: assignmentError } = await supabase
+          .from("archivist_divisions")
+          .select("division")
+          .eq("email", email);
+
+        if (assignmentError) {
+          document.querySelectorAll("[data-division-link]").forEach((link) => {
+            link.hidden = true;
+          });
+          archiveStatus.textContent = "ERROR";
+          showNotice(`Could not check your archive access: ${assignmentError.message}`, true);
+          revealPage();
+          return;
+        }
+
+        const allowedDivisions = new Set((assignments || []).map((assignment) => assignment.division));
+        document.querySelectorAll("[data-division-link]").forEach((link) => {
+          link.hidden = !allowedDivisions.has(link.dataset.divisionLink);
+        });
+        if (!allowedDivisions.has(currentDivision)) {
+          archiveStatus.textContent = "RESTRICTED";
+          vodCount.textContent = "—";
+          emptyState.hidden = true;
+          showNotice(
+            `Your Archivist account is not assigned to view the ${divisionLabel} archive. Ask an admin for access.`,
+            true,
+          );
+          revealPage();
+          return;
+        }
+      }
+
       revealPage();
       await loadVods();
     } catch (error) {
