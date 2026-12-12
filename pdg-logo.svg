@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">PDG logo</title>
+  <rect width="800" height="800" fill="#74ea18"/>
+  <g fill="#0a0a0a">
+    <path d="M400 219 430 249 400 279 370 249z"/>
+    <path d="m269 248 60 0 71 71 71-71 60 0-131 131z"/>
+    <path d="M100 290h170l130 131v60L255 333h-71v85h80l42 42H183l-41-41v-87z"/>
+    <path d="M700 290H530L400 421v60l145-148h71v85h-80l-42 42h123l41-41v-87z"/>
+    <path d="M270 482h60l70 71 70-71h60L400 614z"/>
+  </g>
+</svg>
