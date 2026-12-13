@@ -19,8 +19,10 @@ async function build() {
   await fs.rm(output, { recursive: true, force: true });
   await fs.mkdir(output, { recursive: true });
 
-  const pages = await fs.readdir(publicDirectory);
-  for (const page of pages.filter((file) => file.endsWith(".html"))) {
+  const pages = (await fs.readdir(publicDirectory)).filter(
+    (file) => file.endsWith(".html") && file !== "about.html",
+  );
+  for (const page of pages) {
     await fs.copyFile(path.join(publicDirectory, page), path.join(output, page));
   }
   await fs.copyFile(
@@ -32,7 +34,7 @@ async function build() {
     await fs.copyFile(path.join(root, file), path.join(output, file));
   }
 
-  console.log(`Built ${pages.filter((file) => file.endsWith(".html")).length} pages into dist.`);
+  console.log(`Built ${pages.length} pages into dist.`);
 }
 
 build().catch((error) => {

@@ -64,6 +64,56 @@
     return tag;
   }
 
+  async function updateVodTitle(vod, titleInput, saveButton, onSuccess) {
+    const title = titleInput.value.trim();
+    if (!title) {
+      showNotice("VOD titles must contain at least one character.", true);
+      titleInput.focus();
+      return;
+    }
+
+    if (title.length > 100) {
+      showNotice("VOD titles cannot exceed 100 characters.", true);
+      titleInput.focus();
+      return;
+    }
+
+    if (title === vod.title) {
+      onSuccess();
+      return;
+    }
+
+    saveButton.disabled = true;
+    hideNotice();
+    try {
+      const { data, error } = await supabase
+        .from("vods")
+        .update({ title })
+        .eq("id", vod.id)
+        .eq("division", currentDivision)
+        .select("id, title")
+        .maybeSingle();
+
+      if (error) {
+        showNotice(`Could not update VOD title: ${error.message}`, true);
+        return;
+      }
+
+      if (!data) {
+        showNotice("This VOD title was not updated. It may have been removed or you may not have permission.", true);
+        return;
+      }
+
+      vod.title = data.title;
+      onSuccess();
+      showNotice("VOD title updated.", false);
+    } catch (error) {
+      showNotice(`Could not update VOD title: ${error.message}`, true);
+    } finally {
+      saveButton.disabled = false;
+    }
+  }
+
   function renderVods() {
     const searchTerm = searchInput.value.trim().toLowerCase();
     const visibleVods = vods.filter((vod) =>
@@ -106,8 +156,66 @@
 
       const content = document.createElement("div");
       content.className = "vod-card-content";
+      const titleArea = document.createElement("div");
+      titleArea.className = "vod-title-area";
+      const titleRow = document.createElement("div");
+      titleRow.className = "vod-title-row";
       const title = document.createElement("h3");
       title.textContent = vod.title;
+      titleRow.append(title);
+      titleArea.append(titleRow);
+      if (isAdmin) {
+        const editTitleButton = document.createElement("button");
+        editTitleButton.className = "edit-vod-title-button";
+        editTitleButton.type = "button";
+        editTitleButton.textContent = "Edit title";
+        editTitleButton.setAttribute("aria-label", `Edit title: ${vod.title}`);
+        titleRow.append(editTitleButton);
+
+        const titleEditForm = document.createElement("form");
+        titleEditForm.className = "vod-title-edit-form";
+        titleEditForm.hidden = true;
+        const titleInput = document.createElement("input");
+        titleInput.type = "text";
+        titleInput.value = vod.title;
+        titleInput.maxLength = 100;
+        titleInput.required = true;
+        titleInput.setAttribute("aria-label", `New title for ${vod.title}`);
+        const editActions = document.createElement("div");
+        editActions.className = "vod-title-edit-actions";
+        const saveTitleButton = document.createElement("button");
+        saveTitleButton.className = "save-vod-title-button";
+        saveTitleButton.type = "submit";
+        saveTitleButton.textContent = "Save";
+        const cancelEditButton = document.createElement("button");
+        cancelEditButton.className = "cancel-vod-title-button";
+        cancelEditButton.type = "button";
+        cancelEditButton.textContent = "Cancel";
+        editActions.append(saveTitleButton, cancelEditButton);
+        titleEditForm.append(titleInput, editActions);
+        titleArea.append(titleEditForm);
+
+        const closeTitleEditor = () => {
+          title.textContent = vod.title;
+          iframe.title = `${vod.title} vs ${vod.opponent}`;
+          title.hidden = false;
+          editTitleButton.hidden = false;
+          titleEditForm.hidden = true;
+        };
+        editTitleButton.addEventListener("click", () => {
+          title.hidden = true;
+          editTitleButton.hidden = true;
+          titleEditForm.hidden = false;
+          titleInput.value = vod.title;
+          titleInput.focus();
+          titleInput.select();
+        });
+        cancelEditButton.addEventListener("click", closeTitleEditor);
+        titleEditForm.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          await updateVodTitle(vod, titleInput, saveTitleButton, closeTitleEditor);
+        });
+      }
       const opponent = document.createElement("p");
       opponent.className = "vod-opponent";
       opponent.textContent = `vs ${vod.opponent}`;
@@ -117,7 +225,7 @@
       if (date) tags.append(makeTag(date));
       if (vod.map_name) tags.append(makeTag(vod.map_name));
 
-      content.append(title, opponent, tags);
+      content.append(titleArea, opponent, tags);
       if (vod.notes) {
         const notes = document.createElement("p");
         notes.className = "vod-notes";
@@ -235,6 +343,7 @@
 
       const { data, error } = await supabase.auth.getSession();
       if (error) {
+        archiveStatus.textContent = "ERROR";
         showNotice(`Could not restore sign-in: ${error.message}`, true);
         revealPage();
         return;
@@ -257,6 +366,7 @@
       ]);
 
       if (adminResult.error || approvalResult.error) {
+        archiveStatus.textContent = "ERROR";
         const accessError = adminResult.error || approvalResult.error;
         showNotice(`Could not verify access: ${accessError.message}`, true);
         revealPage();
@@ -309,6 +419,7 @@
       revealPage();
       await loadVods();
     } catch (error) {
+      archiveStatus.textContent = "ERROR";
       showNotice(`Could not verify access: ${error.message}`, true);
       revealPage();
     }

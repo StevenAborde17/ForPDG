@@ -162,12 +162,17 @@
       return;
     }
 
+    if (!config.siteUrl) {
+      showNotice("The public site URL is not configured. Contact the site admin.", true);
+      return;
+    }
+
     registerButton.disabled = true;
     try {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: window.location.origin },
+        options: { emailRedirectTo: config.siteUrl },
       });
 
       if (error) {
