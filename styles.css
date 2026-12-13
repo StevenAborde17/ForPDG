@@ -475,6 +475,28 @@ h1 span {
   gap: 4px;
 }
 
+.pending-account-status {
+  color: #858e80;
+  font-size: 9px;
+}
+
+.approve-pending-button {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid rgb(116 234 24 / 30%);
+  border-radius: 5px;
+  background: #20291b;
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.approve-pending-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
 .approved-account-role {
   color: #9da694;
   font-size: 9px;

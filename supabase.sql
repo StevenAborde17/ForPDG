@@ -14,6 +14,13 @@ create table if not exists public.admin_emails (
     check (email = lower(email))
 );
 
+create table if not exists public.registered_accounts (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  email text not null,
+  registered_at timestamptz not null,
+  email_confirmed_at timestamptz
+);
+
 create table if not exists public.archivist_divisions (
   email text not null references public.authorized_submitters(email) on delete cascade,
   division text not null check (division in ('main', 'academy')),
@@ -42,6 +49,42 @@ as $$
     where email = lower(coalesce(auth.jwt() ->> 'email', ''))
   );
 $$;
+
+create or replace function public.track_registered_account()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.email is not null then
+    insert into public.registered_accounts (user_id, email, registered_at, email_confirmed_at)
+    values (new.id, lower(new.email), new.created_at, new.email_confirmed_at)
+    on conflict (user_id) do update
+      set email = excluded.email,
+          email_confirmed_at = excluded.email_confirmed_at;
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.track_registered_account() from public, anon, authenticated;
+
+drop trigger if exists track_registered_account_insert on auth.users;
+create trigger track_registered_account_insert
+  after insert on auth.users
+  for each row execute function public.track_registered_account();
+
+drop trigger if exists track_registered_account_update on auth.users;
+create trigger track_registered_account_update
+  after update of email, email_confirmed_at on auth.users
+  for each row execute function public.track_registered_account();
+
+insert into public.registered_accounts (user_id, email, registered_at, email_confirmed_at)
+select id, lower(email), created_at, email_confirmed_at
+from auth.users
+where email is not null
+on conflict (user_id) do nothing;
 
 create or replace function public.set_archivist_divisions(
   target_email text,
@@ -112,6 +155,7 @@ alter table public.vods
 
 alter table public.authorized_submitters enable row level security;
 alter table public.admin_emails enable row level security;
+alter table public.registered_accounts enable row level security;
 alter table public.archivist_divisions enable row level security;
 alter table public.vods enable row level security;
 
@@ -221,6 +265,13 @@ create policy "Admins can view all admin emails"
   to authenticated
   using ((select public.current_user_is_admin()));
 
+drop policy if exists "Admins can view registered accounts" on public.registered_accounts;
+create policy "Admins can view registered accounts"
+  on public.registered_accounts
+  for select
+  to authenticated
+  using ((select public.current_user_is_admin()));
+
 drop policy if exists "Users can view their archivist divisions" on public.archivist_divisions;
 create policy "Users can view their archivist divisions"
   on public.archivist_divisions
@@ -233,6 +284,9 @@ create policy "Users can view their archivist divisions"
 
 revoke all on public.admin_emails from anon, authenticated;
 grant select on public.admin_emails to authenticated;
+
+revoke all on public.registered_accounts from anon, authenticated;
+grant select on public.registered_accounts to authenticated;
 
 revoke all on public.authorized_submitters from anon, authenticated;
 grant select, insert, delete on public.authorized_submitters to authenticated;
