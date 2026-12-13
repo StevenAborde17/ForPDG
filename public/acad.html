@@ -15,13 +15,15 @@
     <link rel="stylesheet" href="../styles.css" />
   </head>
   <body class="auth-pending" data-division="academy">
+    <div id="transition" class="transition-visible" aria-hidden="true">
+      <img src="../pdg-logo.svg" alt="" />
+    </div>
     <div class="splash-backdrop" aria-hidden="true">
       <span class="splash-wave splash-wave-one"></span>
       <span class="splash-wave splash-wave-two"></span>
       <span class="splash-wave splash-wave-three"></span>
       <img src="../pdg-logo.svg" alt="" />
     </div>
-    <div id="access-check" class="access-check" role="status">Checking your team access…</div>
     <header class="site-header">
       <a class="brand" href="/mainpage" aria-label="PDG Scrim VOD hub">
         <img class="brand-mark" src="../pdg-logo.svg" alt="PDG logo" />
@@ -93,6 +95,7 @@
 
     <script src="../config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../page-transition.js"></script>
     <script src="../client.js"></script>
   </body>
 </html>

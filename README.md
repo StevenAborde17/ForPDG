@@ -17,7 +17,7 @@ The updated `supabase.sql` seeds `stevenkeilaborde@gmail.com` as the first admin
 
 Members create accounts in the registration modal and choose their own passwords. After registration (and email confirmation, if enabled), sign in as the admin and use **Manage team access** on `mainpage.html` to approve or revoke an email. Admins can also approve an address before the person registers.
 
-The admin panel lists registered accounts that have not been approved yet, including whether each person has confirmed their email. The list is populated by a database trigger and is visible only to admins. Run the updated `supabase.sql` to create and backfill this registration list; accounts registered before that SQL is applied are included by the backfill.
+The admin panel lists registered accounts that have not been approved yet, including whether each person has confirmed their email. Admins can approve a request or reject it; rejection keeps the Supabase account but denies access to the hub. The list is populated by a database trigger and is visible only to admins. Run the updated `supabase.sql` to create and backfill this registration list; accounts registered before that SQL is applied are included by the backfill.
 
 Admins can read every archive, upload VODs to either division, manage approved accounts and archive assignments, and delete any VOD. Approved non-admin accounts are Archivists: they can upload to either division, view only the Main and/or Academy archives assigned by an admin, and cannot delete VODs. New Archivists have no archive-view access until an admin assigns at least one division in **Manage team access** on the hub. These restrictions are enforced by Supabase row-level security, not just by hidden page links.
 

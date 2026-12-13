@@ -11,7 +11,6 @@
 
   const currentDivision = document.body.dataset.division === "academy" ? "academy" : "main";
   const divisionLabel = currentDivision === "academy" ? "Academy" : "Main";
-  const accessCheck = document.getElementById("access-check");
   const signOutButton = document.getElementById("sign-out-button");
   const roleBadge = document.getElementById("user-role-badge");
   const vodCount = document.getElementById("vod-count");
@@ -41,7 +40,6 @@
 
   function revealPage() {
     document.body.classList.remove("auth-pending");
-    accessCheck.hidden = true;
   }
 
   const transition = document.getElementById("transition");

@@ -9,7 +9,6 @@
     ? window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey)
     : null;
 
-  const accessCheck = document.getElementById("access-check");
   const transition = document.getElementById("transition");
   const dashboardNotice = document.getElementById("dashboard-notice");
   const signOutButton = document.getElementById("sign-out-button");
@@ -59,7 +58,6 @@
 
   function revealPage() {
     document.body.classList.remove("auth-pending");
-    accessCheck.hidden = true;
   }
 
   function extractYouTubeId(value) {
@@ -113,7 +111,7 @@
     try {
       const { data, error } = await supabase
         .from("vods")
-        .select("opponent, map_name")
+        .select("opponent")
         .eq("division", division);
 
       if (error) return error.message;
@@ -128,19 +126,11 @@
         });
       };
       const opponents = uniqueValues((data || []).map((vod) => vod.opponent || ""));
-      const maps = uniqueValues((data || []).map((vod) => vod.map_name || ""));
       const opponentOptions = document.getElementById("opponent-options");
-      const mapOptions = document.getElementById("map-options");
+      if (!opponentOptions) return "Opponent suggestion list is missing.";
 
       opponentOptions.replaceChildren(
         ...opponents.map((value) => {
-          const option = document.createElement("option");
-          option.value = value;
-          return option;
-        }),
-      );
-      mapOptions.replaceChildren(
-        ...maps.map((value) => {
           const option = document.createElement("option");
           option.value = value;
           return option;
@@ -160,7 +150,8 @@
         supabase.from("archivist_divisions").select("email, division"),
         supabase
           .from("registered_accounts")
-          .select("email, registered_at, email_confirmed_at")
+          .select("user_id, email, registered_at, email_confirmed_at, approval_status")
+          .eq("approval_status", "pending")
           .order("registered_at", { ascending: false }),
       ]);
       const error =
@@ -180,7 +171,7 @@
       const pendingByEmail = new Map();
       (registrationsResult.data || []).forEach((account) => {
         const email = account.email.toLowerCase();
-        if (!approvedEmails.has(email) && !pendingByEmail.has(email)) {
+        if (account.approval_status === "pending" && !approvedEmails.has(email) && !pendingByEmail.has(email)) {
           pendingByEmail.set(email, account);
         }
       });
@@ -208,7 +199,18 @@
         approveButton.textContent = "Approve";
         approveButton.setAttribute("aria-label", `Approve ${account.email}`);
         approveButton.addEventListener("click", () => approveMember(account.email, approveButton));
-        item.append(accountInfo, approveButton);
+        const rejectButton = document.createElement("button");
+        rejectButton.className = "reject-pending-button";
+        rejectButton.type = "button";
+        rejectButton.textContent = "Reject";
+        rejectButton.setAttribute("aria-label", `Reject registration for ${account.email}`);
+        rejectButton.addEventListener("click", () =>
+          rejectRegistration(account.user_id, account.email, rejectButton),
+        );
+        const actions = document.createElement("div");
+        actions.className = "pending-actions";
+        actions.append(approveButton, rejectButton);
+        item.append(accountInfo, actions);
         pendingList.append(item);
       });
 
@@ -537,6 +539,7 @@
         ? selectedDivisions.map((division) => division === "main" ? "Main" : "Academy").join(", ")
         : "no archives";
       await loadApprovedAccounts();
+      archivistAccessForm.reset();
       showNotice(archivistAccessNotice, `${email} can view: ${archiveLabel}.`, false);
     } catch (error) {
       showNotice(archivistAccessNotice, `Could not update archive access: ${error.message}`, true);
@@ -574,6 +577,29 @@
     } catch (error) {
       showNotice(adminNotice, `Could not approve ${email}: ${error.message}`, true);
       return false;
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function rejectRegistration(userId, email, button) {
+    if (!supabase || !currentUser || !isAdmin) return;
+    button.disabled = true;
+    hideNotice(adminNotice);
+    try {
+      const { error } = await supabase.rpc("reject_registered_account", {
+        target_user_id: userId,
+      });
+
+      if (error) {
+        showNotice(adminNotice, `Could not reject ${email}: ${error.message}`, true);
+        return;
+      }
+
+      showNotice(adminNotice, `${email} was declined. Their account remains, but they cannot access the hub.`, false);
+      await loadApprovedAccounts();
+    } catch (error) {
+      showNotice(adminNotice, `Could not reject ${email}: ${error.message}`, true);
     } finally {
       button.disabled = false;
     }

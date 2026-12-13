@@ -18,8 +18,47 @@ create table if not exists public.registered_accounts (
   user_id uuid primary key references auth.users(id) on delete cascade,
   email text not null,
   registered_at timestamptz not null,
-  email_confirmed_at timestamptz
+  email_confirmed_at timestamptz,
+  approval_status text not null default 'pending'
 );
+
+alter table public.registered_accounts
+  add column if not exists approval_status text not null default 'pending';
+alter table public.registered_accounts
+  drop constraint if exists registered_accounts_approval_status_check;
+alter table public.registered_accounts
+  add constraint registered_accounts_approval_status_check
+  check (approval_status in ('pending', 'approved', 'rejected'));
+
+create or replace function public.sync_registered_account_approval()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'DELETE' then
+    update public.registered_accounts
+    set approval_status = 'rejected'
+    where email = old.email
+      and approval_status = 'approved';
+    return old;
+  end if;
+
+  update public.registered_accounts
+  set approval_status = 'approved'
+  where email = new.email
+    and approval_status <> 'approved';
+  return new;
+end;
+$$;
+
+revoke all on function public.sync_registered_account_approval() from public, anon, authenticated;
+
+drop trigger if exists sync_registered_account_approval on public.authorized_submitters;
+create trigger sync_registered_account_approval
+  after insert or update or delete on public.authorized_submitters
+  for each row execute function public.sync_registered_account_approval();
 
 create table if not exists public.archivist_divisions (
   email text not null references public.authorized_submitters(email) on delete cascade,
@@ -58,8 +97,31 @@ set search_path = ''
 as $$
 begin
   if new.email is not null then
-    insert into public.registered_accounts (user_id, email, registered_at, email_confirmed_at)
-    values (new.id, lower(new.email), new.created_at, new.email_confirmed_at)
+    insert into public.registered_accounts (
+      user_id,
+      email,
+      registered_at,
+      email_confirmed_at,
+      approval_status
+    )
+    values (
+      new.id,
+      lower(new.email),
+      new.created_at,
+      new.email_confirmed_at,
+      case
+        when exists (
+          select 1
+          from public.authorized_submitters
+          where email = lower(new.email)
+        ) or exists (
+          select 1
+          from public.admin_emails
+          where email = lower(new.email)
+        ) then 'approved'
+        else 'pending'
+      end
+    )
     on conflict (user_id) do update
       set email = excluded.email,
           email_confirmed_at = excluded.email_confirmed_at;
@@ -85,6 +147,22 @@ select id, lower(email), created_at, email_confirmed_at
 from auth.users
 where email is not null
 on conflict (user_id) do nothing;
+
+update public.registered_accounts as registration
+set approval_status = 'approved'
+where registration.approval_status = 'pending'
+  and (
+    exists (
+      select 1
+      from public.authorized_submitters
+      where email = registration.email
+    )
+    or exists (
+      select 1
+      from public.admin_emails
+      where email = registration.email
+    )
+  );
 
 create or replace function public.set_archivist_divisions(
   target_email text,
@@ -130,10 +208,39 @@ begin
 end;
 $$;
 
+create or replace function public.reject_registered_account(target_user_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.current_user_is_admin() then
+    raise exception 'Only admins can reject registrations.';
+  end if;
+
+  update public.registered_accounts as registration
+  set approval_status = 'rejected'
+  where registration.user_id = target_user_id
+    and registration.approval_status = 'pending'
+    and not exists (
+      select 1
+      from public.authorized_submitters
+      where email = registration.email
+    );
+
+  if not found then
+    raise exception 'This registration is no longer pending.';
+  end if;
+end;
+$$;
+
 revoke all on function public.current_user_is_admin() from public, anon;
 grant execute on function public.current_user_is_admin() to authenticated;
 revoke all on function public.set_archivist_divisions(text, text[]) from public, anon, authenticated;
 grant execute on function public.set_archivist_divisions(text, text[]) to authenticated;
+revoke all on function public.reject_registered_account(uuid) from public, anon, authenticated;
+grant execute on function public.reject_registered_account(uuid) to authenticated;
 
 create table if not exists public.vods (
   id uuid primary key default gen_random_uuid(),
