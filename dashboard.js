@@ -36,6 +36,8 @@
   const archivistAccessEmpty = document.getElementById("archivist-access-empty");
   const archivistAccessNotice = document.getElementById("archivist-access-notice");
 
+  const noticeTimers = new WeakMap();
+  const successNoticeDuration = 5000;
   let currentUser = null;
   let isAdmin = false;
   let hasAccess = false;
@@ -44,13 +46,24 @@
     window.requestAnimationFrame(() => transition.classList.remove("transition-visible"));
   }
 
-  function showNotice(element, message, isError) {
+  function showNotice(element, message, isError, autoHideMs = 0) {
+    clearNoticeTimer(element);
     element.textContent = message;
     element.classList.toggle("notice-error", Boolean(isError));
     element.hidden = false;
+    if (!isError && autoHideMs > 0) {
+      noticeTimers.set(element, window.setTimeout(() => hideNotice(element), autoHideMs));
+    }
+  }
+
+  function clearNoticeTimer(element) {
+    const timer = noticeTimers.get(element);
+    if (timer !== undefined) window.clearTimeout(timer);
+    noticeTimers.delete(element);
   }
 
   function hideNotice(element) {
+    clearNoticeTimer(element);
     element.hidden = true;
     element.textContent = "";
     element.classList.remove("notice-error");
@@ -325,7 +338,7 @@
         return;
       }
 
-      showNotice(adminNotice, `Access revoked for ${email}.`, false);
+      showNotice(adminNotice, `Access revoked for ${email}.`, false, successNoticeDuration);
       await loadApprovedAccounts();
     } catch (error) {
       showNotice(adminNotice, `Could not revoke ${email}: ${error.message}`, true);
@@ -540,7 +553,12 @@
         : "no archives";
       await loadApprovedAccounts();
       archivistAccessForm.reset();
-      showNotice(archivistAccessNotice, `${email} can view: ${archiveLabel}.`, false);
+      showNotice(
+        archivistAccessNotice,
+        `${email} can view: ${archiveLabel}.`,
+        false,
+        successNoticeDuration,
+      );
     } catch (error) {
       showNotice(archivistAccessNotice, `Could not update archive access: ${error.message}`, true);
     } finally {
@@ -571,7 +589,12 @@
         return false;
       }
 
-      showNotice(adminNotice, `${email} is approved to access the VOD libraries.`, false);
+      showNotice(
+        adminNotice,
+        `${email} is approved to access the VOD libraries.`,
+        false,
+        successNoticeDuration,
+      );
       await loadApprovedAccounts();
       return true;
     } catch (error) {
@@ -596,7 +619,12 @@
         return;
       }
 
-      showNotice(adminNotice, `${email} was declined. Their account remains, but they cannot access the hub.`, false);
+      showNotice(
+        adminNotice,
+        `${email} was declined. Their account remains, but they cannot access the hub.`,
+        false,
+        successNoticeDuration,
+      );
       await loadApprovedAccounts();
     } catch (error) {
       showNotice(adminNotice, `Could not reject ${email}: ${error.message}`, true);

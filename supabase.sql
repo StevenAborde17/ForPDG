@@ -312,6 +312,14 @@ create policy "Admins can remove VODs"
   to authenticated
   using ((select public.current_user_is_admin()));
 
+drop policy if exists "Admins can update VOD titles" on public.vods;
+create policy "Admins can update VOD titles"
+  on public.vods
+  for update
+  to authenticated
+  using ((select public.current_user_is_admin()))
+  with check ((select public.current_user_is_admin()));
+
 drop policy if exists "Submitters can check their own access" on public.authorized_submitters;
 create policy "Submitters can check their own access"
   on public.authorized_submitters
@@ -404,5 +412,6 @@ grant select on public.archivist_divisions to authenticated;
 revoke all on public.vods from anon, authenticated;
 grant select on public.vods to authenticated;
 grant insert on public.vods to authenticated;
+grant update (title) on public.vods to authenticated;
 grant delete on public.vods to authenticated;
 grant select on public.authorized_submitters to authenticated;

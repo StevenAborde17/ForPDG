@@ -7,8 +7,8 @@ A lightweight shared library for PDG scrimmage recordings. The site stores YouTu
 1. Create a project at [supabase.com](https://supabase.com/).
 2. In the Supabase dashboard, open **SQL Editor**, paste in [`supabase.sql`](./supabase.sql), and run it.
 3. Use `authorized_submitters` as the admin-managed approval list. Add members only after they register; see [Approving team accounts](#approving-team-accounts) below.
-4. In **Project Settings → API**, copy the Project URL and the publishable (or legacy `anon`) key into [`config.js`](./config.js). These browser values are public; row-level security protects the VOD library. Never put a `service_role` key in this website.
-5. In **Authentication → URL Configuration**, set the Site URL to your local or deployed website address and add that address to the allowed redirect URLs.
+4. In **Project Settings → API**, copy the Project URL and the publishable (or legacy `anon`) key into [`config.js`](./config.js), and set `siteUrl` there to your deployed website URL. These browser values are public; row-level security protects the VOD library. Never put a `service_role` key in this website.
+5. In **Authentication → URL Configuration**, set the Site URL to your deployed website URL and add it to the allowed redirect URLs. Add `http://localhost:8000/**` there only if you also need local development; confirmation emails always redirect to `siteUrl`, even when sign-up starts from localhost.
 6. In **Authentication → Providers → Email**, enable email/password sign-up. If email confirmation is enabled, new members must confirm their email before they can sign in.
 
 ### Approving team accounts
@@ -19,7 +19,7 @@ Members create accounts in the registration modal and choose their own passwords
 
 The admin panel lists registered accounts that have not been approved yet, including whether each person has confirmed their email. Admins can approve a request or reject it; rejection keeps the Supabase account but denies access to the hub. The list is populated by a database trigger and is visible only to admins. Run the updated `supabase.sql` to create and backfill this registration list; accounts registered before that SQL is applied are included by the backfill.
 
-Admins can read every archive, upload VODs to either division, manage approved accounts and archive assignments, and delete any VOD. Approved non-admin accounts are Archivists: they can upload to either division, view only the Main and/or Academy archives assigned by an admin, and cannot delete VODs. New Archivists have no archive-view access until an admin assigns at least one division in **Manage team access** on the hub. These restrictions are enforced by Supabase row-level security, not just by hidden page links.
+Admins can read every archive, upload VODs to either division, edit VOD titles, manage approved accounts and archive assignments, and delete any VOD. Approved non-admin accounts are Archivists: they can upload to either division, view only the Main and/or Academy archives assigned by an admin, and cannot edit or delete VODs. New Archivists have no archive-view access until an admin assigns at least one division in **Manage team access** on the hub. These restrictions are enforced by Supabase row-level security, not just by hidden page links.
 
 The admin panel changes the `authorized_submitters` and `archivist_divisions` tables and reads the admin-only `registered_accounts` list; approvals can also be managed from the Supabase SQL Editor.
 
