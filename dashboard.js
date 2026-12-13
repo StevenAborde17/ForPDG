@@ -23,6 +23,9 @@
   const approveEmail = document.getElementById("approve-email");
   const approveButton = document.getElementById("approve-button");
   const adminNotice = document.getElementById("admin-notice");
+  const pendingList = document.getElementById("pending-list");
+  const pendingCount = document.getElementById("pending-count");
+  const pendingEmpty = document.getElementById("pending-empty");
   const approvedList = document.getElementById("approved-list");
   const approvedCount = document.getElementById("approved-count");
   const approvedEmpty = document.getElementById("approved-empty");
@@ -151,20 +154,64 @@
 
   async function loadApprovedAccounts() {
     try {
-      const [accountsResult, adminsResult, divisionsResult] = await Promise.all([
+      const [accountsResult, adminsResult, divisionsResult, registrationsResult] = await Promise.all([
         supabase.from("authorized_submitters").select("email").order("email", { ascending: true }),
         supabase.from("admin_emails").select("email"),
         supabase.from("archivist_divisions").select("email, division"),
+        supabase
+          .from("registered_accounts")
+          .select("email, registered_at, email_confirmed_at")
+          .order("registered_at", { ascending: false }),
       ]);
-      const error = accountsResult.error || adminsResult.error || divisionsResult.error;
+      const error =
+        accountsResult.error || adminsResult.error || divisionsResult.error || registrationsResult.error;
       if (error) {
-        showNotice(adminNotice, `Could not load team roles: ${error.message}`, true);
+        showNotice(adminNotice, `Could not load team access and registrations: ${error.message}`, true);
         return;
       }
 
       approvedList.replaceChildren();
       const accounts = accountsResult.data || [];
       const adminEmails = new Set((adminsResult.data || []).map((account) => account.email.toLowerCase()));
+      const approvedEmails = new Set([
+        ...accounts.map((account) => account.email.toLowerCase()),
+        ...adminEmails,
+      ]);
+      const pendingByEmail = new Map();
+      (registrationsResult.data || []).forEach((account) => {
+        const email = account.email.toLowerCase();
+        if (!approvedEmails.has(email) && !pendingByEmail.has(email)) {
+          pendingByEmail.set(email, account);
+        }
+      });
+      const pendingAccounts = [...pendingByEmail.values()];
+      pendingList.replaceChildren();
+      pendingCount.textContent = String(pendingAccounts.length);
+      pendingEmpty.hidden = pendingAccounts.length > 0;
+      pendingAccounts.forEach((account) => {
+        const item = document.createElement("li");
+        item.className = "approved-row";
+        const accountInfo = document.createElement("div");
+        accountInfo.className = "approved-account-info";
+        const email = document.createElement("span");
+        email.className = "approved-email";
+        email.textContent = account.email;
+        const status = document.createElement("span");
+        status.className = "pending-account-status";
+        status.textContent = account.email_confirmed_at
+          ? "Email confirmed"
+          : "Awaiting email confirmation";
+        accountInfo.append(email, status);
+        const approveButton = document.createElement("button");
+        approveButton.className = "approve-pending-button";
+        approveButton.type = "button";
+        approveButton.textContent = "Approve";
+        approveButton.setAttribute("aria-label", `Approve ${account.email}`);
+        approveButton.addEventListener("click", () => approveMember(account.email, approveButton));
+        item.append(accountInfo, approveButton);
+        pendingList.append(item);
+      });
+
       const divisionsByEmail = new Map();
       (divisionsResult.data || []).forEach((assignment) => {
         const email = assignment.email.toLowerCase();
@@ -503,7 +550,13 @@
     if (!supabase || !currentUser || !isAdmin) return;
 
     const email = approveEmail.value.trim().toLowerCase();
-    approveButton.disabled = true;
+    const approved = await approveMember(email, approveButton);
+    if (approved) adminApprovalForm.reset();
+  });
+
+  async function approveMember(email, button) {
+    if (!supabase || !currentUser || !isAdmin) return false;
+    button.disabled = true;
     hideNotice(adminNotice);
     try {
       const { error } = await supabase
@@ -512,18 +565,19 @@
 
       if (error) {
         showNotice(adminNotice, `Could not approve ${email}: ${error.message}`, true);
-        return;
+        return false;
       }
 
-      adminApprovalForm.reset();
       showNotice(adminNotice, `${email} is approved to access the VOD libraries.`, false);
       await loadApprovedAccounts();
+      return true;
     } catch (error) {
       showNotice(adminNotice, `Could not approve ${email}: ${error.message}`, true);
+      return false;
     } finally {
-      approveButton.disabled = false;
+      button.disabled = false;
     }
-  });
+  }
 
   initialize().then(async () => {
     if (supabase && hasAccess) {
