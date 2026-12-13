@@ -9,6 +9,7 @@ const staticFiles = [
   "client.js",
   "config.js",
   "dashboard.js",
+  "page-transition.js",
   "pdg-logo.jpg",
   "pdg-logo.svg",
   "styles.css",

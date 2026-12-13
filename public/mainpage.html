@@ -24,7 +24,6 @@
       <span class="splash-wave splash-wave-three"></span>
       <img src="../pdg-logo.svg" alt="" />
     </div>
-    <div id="access-check" class="access-check" role="status">Checking your team access…</div>
     <header class="site-header">
       <a class="brand" href="/mainpage" aria-label="PDG Scrim VOD hub">
         <img class="brand-mark" src="../pdg-logo.svg" alt="PDG logo" />
@@ -125,17 +124,23 @@
                 />
               </div>
               <div class="field">
-                <label for="map-name">Map / game</label>
-                <input
-                  id="map-name"
-                  name="mapName"
-                  type="text"
-                  maxlength="80"
-                  placeholder="Map name"
-                  list="map-options"
-                  autocomplete="off"
-                />
-                <datalist id="map-options"></datalist>
+                <label for="map-name">Map</label>
+                <select id="map-name" name="mapName">
+                  <option value="">Select a map</option>
+                  <option value="Abyss">Abyss</option>
+                  <option value="Ascent">Ascent</option>
+                  <option value="Bind">Bind</option>
+                  <option value="Breeze">Breeze</option>
+                  <option value="Corrode">Corrode</option>
+                  <option value="Fracture">Fracture</option>
+                  <option value="Haven">Haven</option>
+                  <option value="Icebox">Icebox</option>
+                  <option value="Lotus">Lotus</option>
+                  <option value="Pearl">Pearl</option>
+                  <option value="Split">Split</option>
+                  <option value="Summit">Summit</option>
+                  <option value="Sunset">Sunset</option>
+                </select>
               </div>
             </div>
 
@@ -215,6 +220,7 @@
 
     <script src="../config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../page-transition.js"></script>
     <script src="../dashboard.js"></script>
   </body>
 </html>
